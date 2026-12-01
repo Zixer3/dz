@@ -1,66 +1,46 @@
 #include <stdio.h>
 #include "stringfunc.h"
 
-int getsomewords(char arrayh[], unsigned int a){
+int is_word_char(unsigned char c){
+    return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') ||
+           (c >= 'A' && c <= 'Z') || c >= 192 || c == 163 || c == 179;
+}
+
+int getsomewords(unsigned char arrayh[], unsigned int a){
     for(unsigned int i = 0; i < a; i++) {
         putchar(arrayh[i]);
     }
     return 0;
 }
-int charcounter(char arr[], unsigned int size, char c) {
-    int count = 0;
-    for (unsigned int k = 0; k < size; k++) {
-        if (arr[k] == c) {
-            count++;
-        }
+
+int block1(unsigned char arrayh[], unsigned int a) {
+    int counts[256] = {0};  /*массив, где индексы - индексы символов по КОИ-8, а значения - количества вхождение этих букв*/
+
+    for (unsigned int i = 0; i < a; i++) {
+        counts[arrayh[i]]++;
     }
-    return count;
-}
 
-int block1(char arrayh[], unsigned int a){
-    int already_in[256][2] = {0}; 
-    int counterb = 0;
-    int last_already_in = 0;
-
-    for(unsigned int i = 0; i < a; i++){
-        counterb = 0;
-        
-        for(int j = 0; j < last_already_in; j++){
-            if((unsigned char)arrayh[i] == (unsigned char)already_in[j][0]) {
-                counterb++;
+    for (int i = 0; i < 256; i++) {
+        if (counts[i] > 0) {
+            unsigned char c = (unsigned char)i;
+            if (c == '\n') {
+                printf("\\n\t%d\n", counts[i]);
+            } else if (c == '\t') {
+                printf("\\t\t%d\n", counts[i]);
+            } else if (c == '\r') {
+                printf("\\r\t%d\n", counts[i]);
+            } else if (c == ' ') {
+                printf(" \t%d\n", counts[i]);
+            } else {
+                printf("%c\t%d\n", c, counts[i]);
             }
         }
-
-        if (counterb == 0){
-            already_in[last_already_in][0] = (unsigned char)arrayh[i];
-            already_in[last_already_in][1] = charcounter(arrayh, a, (unsigned char)arrayh[i]);
-            last_already_in++;
-        }
     }
-
-    for(int i = 0; i < last_already_in; i++){
-        unsigned char c = (unsigned char)already_in[i][0];
-        int count = already_in[i][1];
-
-        if (c == '\n') {
-            printf("\\n\t%d\n", count);
-        } else if (c == '\t') {
-            printf("\\t\t%d\n", count);
-        } else if (c == '\r') {
-            printf("\\r\t%d\n", count);
-        } else if (c == ' ') {
-            printf(" \t%d\n", count);
-        } else if (c >= 32 && c != 127) {
-            printf("%c\t%d\n", c, count);
-        } else { //нечитаемые, на всякий случай
-            printf("\\x%02X\t%d\n", c, count);
-        }
-    }
-
     return 0;
 }
+
 /*Задача 2/7: Вставить восклицательный знак в конце каждой непустой строки текста.*/
-int block2(char arrayh[], unsigned int a){
+int block2(unsigned char arrayh[], unsigned int a){
     unsigned int counter = 0;
     for(unsigned int i = 0; i < a; i++) {
         if(arrayh[i] == '\n'){
@@ -84,9 +64,59 @@ int block2(char arrayh[], unsigned int a){
     return 0;
 }
 
-int block3(char arrayh[], unsigned int a){
+/*Задание 3/3: Напечатать самое длинное базовое слово в тексте.*/
+int block3(unsigned char arrayh[], unsigned int a){
+    unsigned char tempword[MAXWORDLENGTH] = {0};
+    unsigned char max_word_backwards[MAXWORDLENGTH] = {0};
+    unsigned int maxcounter = 0;
+    unsigned int counter = 0;
+
+    for (int i = (int)a - 1; i >= -1; i--) {
+        if (i >= 0 && is_word_char(arrayh[i])) {
+            if (counter < MAXWORDLENGTH) {
+                tempword[counter] = arrayh[i];
+                counter++;
+            }
+        } else {
+            if (counter >= maxcounter) {
+                maxcounter = counter;
+                for (unsigned int j = 0; j < maxcounter; j++)
+                    max_word_backwards[j] = tempword[j];
+            }
+            counter = 0;
+            for (int j = 0; j < MAXWORDLENGTH; j++) tempword[j] = 0;
+        }
+    }
+
+    for (int i = (int)maxcounter - 1; i >= 0; i--)
+        putchar(max_word_backwards[i]);
+    return 0;
+}
+
+/*Задание 4/5: Заменить буквы верхнего регистра на нижние и наоборот.*/
+int block4(unsigned char arrayh[], unsigned int a){
+    unsigned char c;
     for(unsigned int i = 0; i < a; i++) {
-        putchar(arrayh[i]);
+        c = arrayh[i];
+        if (is_lowercase(c)) {
+            if (c == 163) putchar(c + 16);        // ё -> Ё
+            else if (c >= 192) putchar(c + 32);   // кириллица
+            else putchar(c - 32);                 // латиница
+        } else if (is_uppercase(c)) {
+            if (c == 179) putchar(c - 16);        // Ё -> ё
+            else if (c >= 224) putchar(c - 32);   // кириллица
+            else putchar(c + 32);                 // латиница
+        } else putchar(c);
     }
     return 0;
+}
+
+/*проверка является ли буква строчной*/
+int is_lowercase(unsigned char a){
+    return ((((a >= 97) && (a <= 122))||((a >= 192) && (a <= 223))) || (a == 163));
+}
+
+/*проверка является ли буква заглавной*/
+int is_uppercase(unsigned char a){
+    return ((((a >= 65) && (a <= 90))||(a >= 224)) || (a==179));
 }

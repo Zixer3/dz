@@ -5,14 +5,19 @@
 #define MAXWORDAMOUNT 26072
 #define MAXALREADYIN 999
 
-int getsomewords(char arrayh[],unsigned int a);
+int is_word_char(unsigned char c);
 
-int charcounter(char arr[],unsigned int size, char chara); // подсчёт символа в массиве
+int getsomewords(unsigned char arrayh[],unsigned int a);
 
-int block1(char arrayh[],unsigned int a);
+int block1(unsigned char arrayh[],unsigned int a); 
 
-int block2(char arrayh[],unsigned int a); //маршрут 2/7
+int block2(unsigned char arrayh[],unsigned int a); //маршрут 2/7
 
-int block3(char arrayh[],unsigned int a); //маршрут 3/3
+int block3(unsigned char arrayh[],unsigned int a); //маршрут 3/3
 
+int block4(unsigned char arrayh[],unsigned int a); //маршрут 4/5
+
+int is_lowercase(unsigned char a);
+
+int is_uppercase(unsigned char a);
 #endif
